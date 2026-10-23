@@ -1,0 +1,57 @@
+{
+  "client_id": "SysTest-Relying-Party-client",
+  "client_name": {
+    "et": "Relying Party Klient",
+    "en": "Relying Party Client",
+    "ru": "Клиент Relying Party"
+  },
+  "client_short_name": {
+    "et": "RPK",
+    "en": "RPC",
+    "ru": "KRP"
+  },
+  "institution_metainfo": {
+    "name": "Institution mock public",
+    "registry_code": "70000001",
+    "type": {
+      "type": "public"
+    }
+  },
+  "redirect_uris": [
+    "https://rp-client.test/oauth/response"
+  ],
+  "token_request_allowed_ip_addresses": [
+    "0.0.0.0/0",
+    "::/0"
+  ],
+  "token_endpoint_auth_method": "client_secret_basic",
+  "scope": [
+    "openid",
+    "idcard",
+    "mid",
+    "smartid",
+    "eidas",
+    "eidasonly",
+    "eidas:country:*",
+    "email",
+    "phone"
+  ],
+  "smartid_settings": {
+    "relying_party_UUID": "90d26db8-e265-4c04-954c-dfc7aeccb3de",
+    "relying_party_name": "RIA DEMO"
+  },
+  "mid_settings": {
+    "relying_party_UUID": "90d26db8-e265-4c04-954c-dfc7aeccb3de",
+    "relying_party_name": "RIA DEMO"
+  },
+  "description": "This is a sample RP client.",
+  "client_contacts": [
+    {
+      "name": "Contact Name",
+      "email": "rp@example.org",
+      "phone": "9999999",
+      "department": "Department"
+    }
+  ],
+  "eidas_requester_id": "urn:uuid:1d4c2f24-ad06-4e06-bbc9-4bf5ebea782d"
+}

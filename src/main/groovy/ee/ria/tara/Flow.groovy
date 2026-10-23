@@ -123,17 +123,24 @@ class OidcService extends BaseService {
     String authorizationUrl
     String jwksUrl
     String configurationUrl
+    String adminProtocol
+    String adminHost
+    String adminPort
     Map cookies = [:]
 
     @Lazy fullAuthorizationUrl = "${baseUrl}${authorizationUrl}"
     @Lazy fullJwksUrl = "${baseUrl}${jwksUrl}"
     @Lazy fullConfigurationUrl = "${baseUrl}${configurationUrl}"
+    @Lazy fullAdminUrl = "${adminProtocol}://${adminHost}${Utils.portCheck(adminPort)}"
 
     OidcService(OidcServiceConf conf) {
         super(conf)
         this.authorizationUrl = conf.authorizationUrl()
         this.jwksUrl = conf.jwksUrl()
         this.configurationUrl = conf.configurationUrl()
+        this.adminProtocol = conf.adminProtocol()
+        this.adminHost = conf.adminHost()
+        this.adminPort = conf.adminPort()
     }
 
     @Override

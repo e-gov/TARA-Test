@@ -3,58 +3,63 @@ package ee.ria.tara
 import com.fasterxml.jackson.databind.ObjectMapper
 import ee.ria.tara.configuration.ConfigHolder
 import ee.ria.tara.model.Client
-
-import java.nio.file.Path
-import java.nio.file.Paths
+import ee.ria.tara.model.Institution
 
 class ClientStore {
 
-    @Lazy
-    static Client specificProxyService = readClientJson("client-ee-specificproxyservice")
+    static final String MOCK_SETUP_RESOURCE = "/admin-setup"
 
     @Lazy
-    static Client mockPublic = applyDefaultClientSecret(readClientJson(ConfigHolder.testConf.defaultClientFile() ?: "client-mock-public"))
+    static Client specificProxyService = new Client(
+            clientId: ConfigHolder.testConf.specificProxyServiceClientId(),
+            redirectUris: [ConfigHolder.testConf.specificProxyServiceRedirectUri()] as Set,
+            secret: ConfigHolder.testConf.specificProxyServiceSecret())
 
     @Lazy
-    static Client mockPrivate = readClientJson("client-mock-private")
+    static Client mockPublic = readMockClientJson("client-mock-public")
 
     @Lazy
-    static Client mockLegal = readClientJson("client-mock-legal")
+    static Client mockPrivate = readMockClientJson("client-mock-private")
 
     @Lazy
-    static Client mockRelyingParty = readClientJson("client-mock-relying-party")
+    static Client mockLegal = readMockClientJson("client-mock-legal")
 
     @Lazy
-    static Client mockSecretPost = readClientJson("client-mock-secret-post")
+    static Client mockRelyingParty = readMockClientJson("client-mock-relying-party")
 
     @Lazy
-    static Client mockAcrLow = readClientJson("client-mock-acr-low")
+    static Client mockSecretPost = readMockClientJson("client-mock-secret-post")
 
     @Lazy
-    static Client mockAcrSubstantial = readClientJson("client-mock-acr-substantial")
+    static Client mockAcrLow = readMockClientJson("client-mock-acr-low")
 
     @Lazy
-    static Client mockAcrHigh = readClientJson("client-mock-acr-high")
+    static Client mockAcrSubstantial = readMockClientJson("client-mock-acr-substantial")
 
-    // Temporary (AUT-3054): until test clients are provisioned from this repo, generic tests may run
-    // against a per-environment default client. Where its secret differs from the json,
-    // test.defaultClientSecret overrides it.
-    static Client applyDefaultClientSecret(Client client) {
-        String secretOverride = ConfigHolder.testConf.defaultClientSecret()
-        if (secretOverride) {
-            client.secret = secretOverride
-        }
+    @Lazy
+    static Client mockAcrHigh = readMockClientJson("client-mock-acr-high")
+
+    static List<Client> mockClients() {
+        [mockPublic, mockPrivate, mockLegal, mockRelyingParty, mockSecretPost, mockAcrLow, mockAcrSubstantial, mockAcrHigh]
+    }
+
+    static List<Institution> mockInstitutions() {
+        ["institution-mock-public", "institution-mock-private"].collect { readMockSetupJson(it, Institution) }
+    }
+
+    // Mock clients have no secret in their file; all of them share the configured one
+    static Client readMockClientJson(String fileName) {
+        Client client = readMockSetupJson(fileName, Client)
+        client.secret = ConfigHolder.testConf.clientDefaultSecret()
         return client
     }
 
-    static Client readClientJson(String fileName) {
-        Path basePath = Paths.get(ConfigHolder.testConf.adminSetupPath())
-
-        if (!basePath.isAbsolute()) {
-            basePath = Paths.get(System.getProperty("user.dir")).resolve(basePath)
+    static <T> T readMockSetupJson(String fileName, Class<T> type) {
+        String resource = "${MOCK_SETUP_RESOURCE}/${fileName}.json"
+        InputStream stream = ClientStore.getResourceAsStream(resource)
+        if (stream == null) {
+            throw new IllegalStateException("Mock setup file not found on classpath: ${resource}")
         }
-
-        Path filePath = basePath.resolve("${fileName}.json").normalize().toAbsolutePath()
-        return new ObjectMapper().readValue(filePath.toFile(), Client)
+        return stream.withCloseable { new ObjectMapper().readValue(it, type) }
     }
 }

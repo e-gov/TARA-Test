@@ -14,11 +14,12 @@ import java.util.concurrent.CopyOnWriteArrayList
 import static org.hamcrest.MatcherAssert.assertThat
 import static org.hamcrest.Matchers.is
 
-@EqualsAndHashCode(excludes = ['clients', 'createdAt', 'updatedAt'])
+@EqualsAndHashCode(excludes = ['id', 'clients', 'createdAt', 'updatedAt'])
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 class Institution {
 
+    String id
     @JsonProperty("client_ids")
     Set<String> clientIds
     String name

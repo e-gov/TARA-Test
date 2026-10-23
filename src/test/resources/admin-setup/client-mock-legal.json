@@ -1,0 +1,50 @@
+{
+  "client_id": "SysTest-legalperson",
+  "client_name": {
+    "et": "Juriidiline isik",
+    "en": "Legal person",
+    "ru": "юридическое лицо"
+  },
+  "client_short_name": {
+    "et": "Juriidiline",
+    "en": "Legal",
+    "ru": "Юридическое."
+  },
+  "institution_metainfo": {
+    "name": "Institution mock public",
+    "registry_code": "70000001",
+    "type": {
+      "type": "public"
+    }
+  },
+  "redirect_uris": [
+    "https://legalperson.test/oauth/response"
+  ],
+  "token_request_allowed_ip_addresses": [
+    "0.0.0.0/0",
+    "::/0"
+  ],
+  "token_endpoint_auth_method": "client_secret_basic",
+  "scope": [
+    "openid",
+    "idcard",
+    "mid",
+    "smartid",
+    "eidas",
+    "eidasonly",
+    "eidas:country:*",
+    "email",
+    "phone",
+    "legalperson"
+  ],
+  "description": "This is a sample public client with legalperson scope.",
+  "client_contacts": [
+    {
+      "name": "Contact Name",
+      "email": "legalperson@example.org",
+      "phone": "9999999",
+      "department": "Department"
+    }
+  ],
+  "eidas_requester_id": "urn:uuid:5b838c83-65c4-4a13-ac06-2d42d837e85f"
+}

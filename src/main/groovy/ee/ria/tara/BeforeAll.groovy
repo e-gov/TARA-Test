@@ -1,5 +1,6 @@
 package ee.ria.tara
 
+import ee.ria.tara.clientimport.ClientImporter
 import ee.ria.tara.configuration.ConfigHolder
 import ee.ria.tara.configuration.TestConf
 import io.qameta.allure.restassured.AllureRestAssured
@@ -32,5 +33,8 @@ class BeforeAll {
         if (conf.restAssuredConsoleLogging() != null ? conf.restAssuredConsoleLogging() : Utils.isLocal()) {
             RestAssured.filters(new RequestLoggingFilter(), new ResponseLoggingFilter())
         }
+
+        // Set off in conf for partial local runs; ClientImportRunner imports on demand
+        ClientImporter.importClients(conf.clientImport())
     }
 }

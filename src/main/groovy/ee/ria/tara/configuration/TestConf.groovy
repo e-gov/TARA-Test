@@ -1,6 +1,10 @@
 package ee.ria.tara.configuration
 
+import ee.ria.tara.clientimport.ClientImportMode
+import ee.ria.tara.clientimport.ClientImportModeConverter
 import org.aeonbits.owner.Config
+import org.aeonbits.owner.Config.ConverterClass
+import org.aeonbits.owner.Config.DefaultValue
 import org.aeonbits.owner.Config.Key
 
 interface TestConf extends Config {
@@ -11,11 +15,22 @@ interface TestConf extends Config {
 
     Boolean isLocal()
 
-    String adminSetupPath()
+    @Key("specificProxyService.clientId")
+    String specificProxyServiceClientId()
 
-    String defaultClientFile()
+    @Key("specificProxyService.redirectUri")
+    String specificProxyServiceRedirectUri()
 
-    String defaultClientSecret()
+    @Key("specificProxyService.secret")
+    String specificProxyServiceSecret()
+
+    @Key("clientImport")
+    @DefaultValue("add_missing")
+    @ConverterClass(ClientImportModeConverter)
+    ClientImportMode clientImport()
+
+    @Key("clientDefaultSecret")
+    String clientDefaultSecret()
 
     String sidDeviceLinkBase()
 

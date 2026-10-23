@@ -1,0 +1,13 @@
+{
+  "name": "Institution mock private",
+  "registry_code": "70000002",
+  "type": {
+    "type": "private"
+  },
+  "address": "Mock address private",
+  "phone": "+37270000002",
+  "email": "contact.institution.mock.private@example.org",
+  "billing_settings": {
+    "email": "billing.institution.mock.private@example.org"
+  }
+}

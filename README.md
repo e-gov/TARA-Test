@@ -48,6 +48,9 @@ Description of values:
 | oidcservice.node.protocol            | https                                             | OIDC service node protocol.                                              |
 | oidcservice.node.host                | oidc-service-backend                              | OIDC service node URL.                                                   |
 | oidcservice.node.port                | 8444                                              | OIDC service node port.                                                  |
+| oidcservice.admin.protocol           | https                                             | OIDC service admin API protocol.                                         |
+| oidcservice.admin.host               | oidc-service-backend                              | OIDC service admin API host.                                             |
+| oidcservice.admin.port               | 4445                                              | OIDC service admin API port.                                             |
 | oidcservice.authenticationRequestUrl | /oauth2/auth                                      | OIDC flow start endpoint.                                                |
 | oidcservice.configurationUrl         | /.well-known/openid-configuration                 | OIDC metadata endpoint.                                                  |
 | oidcservice.jwksUrl                  | /.well-known/jwks.json                            | Signing key info endpoint.                                               |
@@ -107,7 +110,11 @@ Description of values:
 | test.restAssured.consoleLogging      | true                                              | Enables console logging for rest-assured.                                |
 | test.sidDeviceLinkBase               | https://sid.demo.sk.ee/device-link                | Smart-ID device-link base URL (iOS Universal Link/Android App Link).     |
 | test.deviceLinkMockUrl               | https://sid.demo.sk.ee/mock/device-link           | Smart-ID device-link mock URL.                                           |
-| test.adminSetupPath                  | src/test/resources/admin-setup                    | Path to test clients configurations.                                     |
+| test.specificProxyService.clientId   |                                                   | Specific proxy service OIDC client id.                                   |
+| test.specificProxyService.redirectUri|                                                   | Specific proxy service OIDC client redirect URI.                         |
+| test.specificProxyService.secret     |                                                   | Specific proxy service OIDC client secret.                               |
+| test.clientImport                    | add_missing                                       | Add mock clients before tests: `off`, `add_missing` or `add_and_update`. |
+| test.clientDefaultSecret             |                                                   | Secret shared by all mock clients.                                       |
 | test.ocspResponderCertPath           | src/test/resources/certs/ocsp.cer.pem             | Path to OCSP responder certificate.                                      |
 
 ## Executing tests
@@ -129,6 +136,25 @@ docker compose up
 ```bash
 # In the background
 docker compose up -d
+```
+
+## Test clients
+
+The mock institutions and clients (`institution-mock-*.json`, `client-mock-*.json` in
+`src/test/resources/admin-setup`) belong to this repository. Before the tests, the missing ones are created
+through the admin service and their secret is set to `test.clientDefaultSecret`. Existing ones are left as they are,
+unless
+`test.clientImport=add_and_update`, which also updates them to match the files. The value is case-insensitive;
+an unknown value fails all tests before any of them runs.
+The specific proxy service client is provisioned by the environment; the tests take its id, redirect URI and
+secret from `test.specificProxyService.*`.
+
+For partial local runs, set `test.clientImport=off` and import on demand (as `add_missing` when the setting is `off`) by
+running
+`ClientImportRunner` (`src/test/groovy/ee/ria/tara/clientimport/ClientImportRunner.groovy`) from the IDE, or:
+
+```bash
+mvn test-compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java -Dexec.mainClass=ee.ria.tara.clientimport.ClientImportRunner -Dexec.classpathScope=test
 ```
 
 ## Test tags
@@ -164,8 +190,8 @@ allure serve ./target/allure-results/
 
 ### Reading OCSP request/response
 
-Some tests include OCSP request/response body that is attached to Allure report. 
-In dev-local they are also printed to stdout. 
+Some tests include OCSP request/response body that is attached to Allure report.
+In dev-local they are also printed to stdout.
 For other environments the approach is to download the file and decode it using openssl:
 
 ```

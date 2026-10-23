@@ -19,6 +19,15 @@ interface OidcServiceConf extends Config {
     @Key("node.port")
     String nodePort()
 
+    @Key("admin.protocol")
+    String adminProtocol()
+
+    @Key("admin.host")
+    String adminHost()
+
+    @Key("admin.port")
+    String adminPort()
+
     String authenticationRequestUrl()
 
     String authorizationUrl()

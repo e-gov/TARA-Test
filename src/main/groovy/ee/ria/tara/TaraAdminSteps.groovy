@@ -1,9 +1,12 @@
 package ee.ria.tara
 
+import ee.ria.tara.configuration.ConfigHolder
 import ee.ria.tara.model.Client
 import ee.ria.tara.model.Institution
+import ee.ria.tara.request.HydraAdminRequests
 import io.qameta.allure.Step
 import io.restassured.response.Response
+import org.apache.commons.codec.digest.DigestUtils
 import org.apache.http.HttpStatus
 import spock.lang.Issue
 import java.time.ZonedDateTime
@@ -74,6 +77,20 @@ class TaraAdminSteps {
                 .response()
     }
 
+    static Response tryUpdateInstitution(Flow flow, Institution institution) {
+        TaraAdminRequests.putRequest(flow,
+                flow.taraAdminService.fullBaseUrl + "/institutions/${institution.registryCode}", institution)
+    }
+
+    @Step("Update institution")
+    static Response updateInstitution(Flow flow, Institution institution) {
+        tryUpdateInstitution(flow, institution)
+                .then()
+                .statusCode(HttpStatus.SC_OK)
+                .extract()
+                .response()
+    }
+
     static Institution createInstitutionSetAssignedFields(Flow flow) {
         createInstitutionSetAssignedFields(flow, Institution.institutionWithDefaultValues())
     }
@@ -119,6 +136,16 @@ class TaraAdminSteps {
     @Step("Update client")
     static Response updateClient(Flow flow, Client client) {
         tryUpdateClient(flow, client)
+                .then()
+                .statusCode(HttpStatus.SC_OK)
+                .extract()
+                .response()
+    }
+
+    @Step("Set client secret")
+    static Response setClientSecret(Flow flow, String clientId, String secret = ConfigHolder.testConf.clientDefaultSecret()) {
+        String digest = DigestUtils.sha256Hex(secret)
+        HydraAdminRequests.patchClientSecret(flow, clientId, digest)
                 .then()
                 .statusCode(HttpStatus.SC_OK)
                 .extract()

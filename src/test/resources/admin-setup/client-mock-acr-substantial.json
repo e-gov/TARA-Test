@@ -1,0 +1,50 @@
+{
+  "client_id": "client-mock-acr-substantial",
+  "client_name": {
+    "et": "Teenusenimi Mock ACR SUBSTANTIAL",
+    "en": "Service name Mock ACR SUBSTANTIAL",
+    "ru": "Название службы Mock ACR SUBSTANTIAL"
+  },
+  "client_short_name": {
+    "et": "Teenus MAS",
+    "en": "Service MAS",
+    "ru": "Название MAS"
+  },
+  "institution_metainfo": {
+    "name": "Institution mock public",
+    "registry_code": "70000001",
+    "type": {
+      "type": "public"
+    }
+  },
+  "redirect_uris": [
+    "https://client.mock.acr.substantial.localhost/oauth/response"
+  ],
+  "token_request_allowed_ip_addresses": [
+    "0.0.0.0/0",
+    "::/0"
+  ],
+  "token_endpoint_auth_method": "client_secret_basic",
+  "scope": [
+    "openid",
+    "idcard",
+    "mid",
+    "smartid",
+    "eidas",
+    "eidasonly",
+    "eidas:country:*",
+    "email",
+    "phone"
+  ],
+  "description": "This is a sample public client.",
+  "client_contacts": [
+    {
+      "name": "Contact 1",
+      "email": "contact1.client-mock-acr-substantial@example.org",
+      "phone": "+37270000001",
+      "department": "Department 1"
+    }
+  ],
+  "eidas_requester_id": "urn:uuid:2cf8c4b0-4d31-4392-8add-51e813f77b62",
+  "minimum_acr_value": "substantial"
+}
