@@ -154,14 +154,21 @@ class Steps {
 
     @Step("Authenticate with Web eID")
     static Response authenticateWithWebEid(Flow flow, boolean clientSecretBasic = true) {
-        Response initWebEid = Requests.postRequest(flow, flow.loginService.fullWebEidInitUrl)
-        String signAuthValue = Utils.signAuthenticationValue(flow, flow.loginService.baseUrl, initWebEid.jsonPath().get("nonce"))
-        JSONObject authToken = Utils.getWebEidAuthTokenParameters(flow, signAuthValue)
-        return authenticateWithWebEid(flow, authToken, clientSecretBasic)
+        return authenticateWithWebEid(flow, createWebEidAuthToken(flow), clientSecretBasic)
     }
 
     @Step("Authenticate with Web eID using the given authentication token")
     static Response authenticateWithWebEid(Flow flow, JSONObject authToken, boolean clientSecretBasic = true) {
+        String authorizationCode = getAuthorizationCodeWithWebEid(flow, authToken)
+        if (clientSecretBasic) {
+            return Requests.webTokenBasicRequest(flow, authorizationCode, flow.client)
+        } else {
+            return Requests.webTokenPostRequest(flow, authorizationCode)
+        }
+    }
+
+    @Step("Authenticate with Web eID up to the authorization code, without requesting a token")
+    static String getAuthorizationCodeWithWebEid(Flow flow, JSONObject authToken = createWebEidAuthToken(flow)) {
         Requests.postRequestWithJsonBody(flow, flow.loginService.fullWebEidLoginUrl, authToken)
 
         Response acceptResponse = Requests.postRequest(flow, flow.loginService.fullAuthAcceptUrl)
@@ -173,11 +180,13 @@ class Steps {
         Response consentVerifier = submitConsentAndFollowRedirects(flow, true, consentResponse)
         String authorizationCode = Utils.getParamValueFromResponseHeader(consentVerifier, "code")
         flow.setCode(authorizationCode)
-        if (clientSecretBasic) {
-            return Requests.webTokenBasicRequest(flow, authorizationCode, flow.clientId, flow.clientSecret, flow.redirectUri)
-        } else {
-            return Requests.webTokenPostRequest(flow, authorizationCode)
-        }
+        return authorizationCode
+    }
+
+    private static JSONObject createWebEidAuthToken(Flow flow) {
+        Response initWebEid = Requests.postRequest(flow, flow.loginService.fullWebEidInitUrl)
+        String signAuthValue = Utils.signAuthenticationValue(flow, flow.loginService.baseUrl, initWebEid.jsonPath().get("nonce"))
+        return Utils.getWebEidAuthTokenParameters(flow, signAuthValue)
     }
 
     @Step("OIDC login verifier request")
@@ -238,7 +247,7 @@ class Steps {
     @Step("Get identity token response with OIDC client details")
     static Response getIdentityTokenResponseWithClient(Flow flow, Response response, Client client) {
         String authorizationCode = Utils.getParamValueFromResponseHeader(response, "code")
-        return Requests.webTokenBasicRequest(flow, authorizationCode, client.clientId, client.secret, client.redirectUri)
+        return Requests.webTokenBasicRequest(flow, authorizationCode, client)
     }
 
     @Step("verify token")

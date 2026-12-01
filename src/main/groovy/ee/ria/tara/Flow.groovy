@@ -2,6 +2,7 @@ package ee.ria.tara
 
 import com.nimbusds.jose.jwk.JWKSet
 import ee.ria.tara.configuration.*
+import ee.ria.tara.model.Client
 import io.restassured.filter.cookie.CookieFilter
 import io.restassured.path.json.JsonPath
 
@@ -241,9 +242,7 @@ class Flow {
     OcspCrlService ocspCrlService
 
     CookieFilter cookieFilter
-    String clientId
-    String clientSecret
-    String redirectUri
+    Client client
     String sessionId
     String code
     String locale

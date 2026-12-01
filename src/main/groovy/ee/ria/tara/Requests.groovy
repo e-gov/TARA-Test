@@ -1,6 +1,7 @@
 package ee.ria.tara
 
 import ee.ria.tara.configuration.ConfigHolder
+import ee.ria.tara.model.Client
 import ee.ria.tara.testdata.MidAccount
 import groovy.transform.NamedParam
 import groovy.transform.NamedVariant
@@ -9,6 +10,7 @@ import io.qameta.allure.restassured.AllureRestAssured
 import io.restassured.RestAssured
 import io.restassured.config.LogConfig
 import io.restassured.http.ContentType
+import io.restassured.http.Headers
 import io.restassured.http.Method
 import io.restassured.path.json.JsonPath
 import io.restassured.response.Response
@@ -28,6 +30,16 @@ class Requests {
         return given()
                 .config(RestAssured.config().logConfig(LogConfig.logConfig().blacklistHeader("Authorization")))
                 .auth().preemptive().basic(clientId, clientSecret)
+    }
+
+    /** Token request with client credentials in a Basic auth header. */
+    static Response tokenRequestWithBasicAuth(Flow flow, String clientId, String clientSecret, Map params,
+                                              Headers headers = new Headers()) {
+        return givenClientBasicAuth(clientId, clientSecret)
+                .headers(headers)
+                .params(params)
+                .urlEncodingEnabled(true)
+                .post(flow.openIdServiceConfiguration.getString("token_endpoint"))
     }
 
     @Step("GET {endpoint}")
@@ -177,17 +189,13 @@ class Requests {
     }
 
     @Step("Get JWT with basic method")
-    static Response webTokenBasicRequest(Flow flow,
-                                         String authorizationCode,
-                                         String clientId = ClientStore.mockPublic.clientId,
-                                         String clientSecret = ClientStore.mockPublic.secret,
-                                         String redirectUri = ClientStore.mockPublic.redirectUri) {
-        return givenClientBasicAuth(clientId, clientSecret)
-                .params([grant_type  : "authorization_code",
-                         code        : authorizationCode,
-                         redirect_uri: redirectUri])
-                .urlEncodingEnabled(true)
-                .post(flow.openIdServiceConfiguration.getString("token_endpoint"))
+    static Response webTokenBasicRequest(Flow flow, String authorizationCode, Client client = ClientStore.mockPublic,
+                                         Headers headers = new Headers()) {
+        return tokenRequestWithBasicAuth(flow, client.clientId, client.secret,
+                [grant_type  : "authorization_code",
+                 code        : authorizationCode,
+                 redirect_uri: client.redirectUri],
+                headers)
     }
 
     @Step("Get token client_secret_post")
@@ -197,20 +205,17 @@ class Requests {
                 .noFiltersOfType(AllureRestAssured)
                 .filter(new AllureRestAssured().setRequestTemplate("http-request-client-secret-redacted.ftl"))
                 .formParams([grant_type   : "authorization_code",
-                             redirect_uri : flow.redirectUri,
+                             redirect_uri : flow.client.redirectUri,
                              code         : authorizationCode,
-                             client_id    : flow.clientId,
-                             client_secret: flow.clientSecret])
+                             client_id    : flow.client.clientId,
+                             client_secret: flow.client.secret])
                 .urlEncodingEnabled(true)
                 .post(flow.openIdServiceConfiguration.getString("token_endpoint"))
     }
 
     @Step("Get token response body")
     static Response getWebTokenResponseBody(Flow flow, Map formParams) {
-        return givenClientBasicAuth(ClientStore.mockPublic.clientId, ClientStore.mockPublic.secret)
-                .params(formParams)
-                .urlEncodingEnabled(true)
-                .post(flow.openIdServiceConfiguration.getString("token_endpoint"))
+        return tokenRequestWithBasicAuth(flow, ClientStore.mockPublic.clientId, ClientStore.mockPublic.secret, formParams)
     }
 
     @Step("Get user info with header parameter")

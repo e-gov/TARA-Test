@@ -23,61 +23,19 @@ class OpenIdUtils {
     }
 
     static Map getAuthorizationParameters(Flow flow, String scope = "openid", String uiLocales = "et") {
-        flow.setState(Base64.getEncoder().encodeToString(DigestUtils.sha256(RandomStringUtils.random(16))))
-        flow.setNonce(Base64.getEncoder().encodeToString(DigestUtils.sha256(RandomStringUtils.random(16))))
-        Map queryParams = [ui_locales   : uiLocales,
-                           response_type: "code",
-                           scope        : scope,
-                           client_id    : ClientStore.mockPublic.clientId,
-                           redirect_uri : ClientStore.mockPublic.redirectUri,
-                           state        : flow.state,
-                           nonce        : flow.nonce]
-        flow.setClientId(ClientStore.mockPublic.clientId)
-        flow.setClientSecret(ClientStore.mockPublic.secret)
-        flow.setRedirectUri(ClientStore.mockPublic.redirectUri)
-        return queryParams
+        authorizationParameters(flow, ClientStore.mockPublic, scope, uiLocales)
     }
 
     static Map getAuthorizationParametersWithClient(Flow flow, Client client) {
-        flow.setState(Base64.getEncoder().encodeToString(DigestUtils.sha256(RandomStringUtils.random(16))))
-        flow.setNonce(Base64.getEncoder().encodeToString(DigestUtils.sha256(RandomStringUtils.random(16))))
-        Map queryParams = [ui_locales   : "et",
-                           response_type: "code",
-                           scope        : "openid",
-                           client_id    : client.clientId,
-                           redirect_uri : client.redirectUri,
-                           state        : flow.state,
-                           nonce        : flow.nonce]
-        flow.setClientId(client.clientId)
-        flow.setClientSecret(client.secret)
-        flow.setRedirectUri(client.redirectUri)
-        return queryParams
+        authorizationParameters(flow, client)
     }
 
     static Map getAuthorizationParametersForLegalPersonClient(Flow flow, String scope = "openid legalperson", String uiLocales = "et") {
-        flow.setState(Base64.getEncoder().encodeToString(DigestUtils.sha256(RandomStringUtils.random(16))))
-        flow.setNonce(Base64.getEncoder().encodeToString(DigestUtils.sha256(RandomStringUtils.random(16))))
-        Map queryParams = [ui_locales   : uiLocales,
-                           response_type: "code",
-                           scope        : scope,
-                           client_id    : ClientStore.mockLegal.clientId,
-                           redirect_uri : ClientStore.mockLegal.redirectUri,
-                           state        : flow.state,
-                           nonce        : flow.nonce]
-        return queryParams
+        authorizationParameters(flow, ClientStore.mockLegal, scope, uiLocales)
     }
 
     static Map getAuthorizationParametersForSpecificProxyService(Flow flow, String scope = "openid", String uiLocales = "et") {
-        flow.setState(Base64.getEncoder().encodeToString(DigestUtils.sha256(RandomStringUtils.random(16))))
-        flow.setNonce(Base64.getEncoder().encodeToString(DigestUtils.sha256(RandomStringUtils.random(16))))
-        Map queryParams = [ui_locales   : uiLocales,
-                           response_type: "code",
-                           scope        : scope,
-                           client_id    : ClientStore.specificProxyService.clientId,
-                           redirect_uri : ClientStore.specificProxyService.redirectUri,
-                           state        : flow.state,
-                           nonce        : flow.nonce]
-        return queryParams
+        authorizationParameters(flow, ClientStore.specificProxyService, scope, uiLocales)
     }
 
     static Map getAuthorizationParametersWithAcrValues(Flow flow, LoA acrValues) {
@@ -85,16 +43,19 @@ class OpenIdUtils {
     }
 
     static Map getAuthorizationParametersWithAcrValues(Flow flow, String acrValues = LoA.SUBSTANTIAL) {
+        authorizationParameters(flow, ClientStore.mockPublic) + [acr_values: acrValues]
+    }
+
+    private static Map authorizationParameters(Flow flow, Client client, String scope = "openid", String uiLocales = "et") {
         flow.setState(Base64.getEncoder().encodeToString(DigestUtils.sha256(RandomStringUtils.random(16))))
         flow.setNonce(Base64.getEncoder().encodeToString(DigestUtils.sha256(RandomStringUtils.random(16))))
-        Map queryParams = [acr_values   : acrValues,
-                           ui_locales   : "et",
-                           response_type: "code",
-                           scope        : "openid",
-                           client_id    : ClientStore.mockPublic.clientId,
-                           redirect_uri : ClientStore.mockPublic.redirectUri,
-                           state        : flow.state,
-                           nonce        : flow.nonce]
-        return queryParams
+        flow.setClient(client)
+        return [ui_locales   : uiLocales,
+                response_type: "code",
+                scope        : scope,
+                client_id    : client.clientId,
+                redirect_uri : client.redirectUri,
+                state        : flow.state,
+                nonce        : flow.nonce]
     }
 }

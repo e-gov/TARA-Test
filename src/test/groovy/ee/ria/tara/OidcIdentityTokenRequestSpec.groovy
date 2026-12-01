@@ -18,8 +18,6 @@ import static org.hamcrest.Matchers.endsWith
 import static org.hamcrest.Matchers.greaterThan
 import static org.hamcrest.Matchers.is
 import static org.hamcrest.Matchers.lessThan
-import static org.hamcrest.Matchers.allOf
-import static org.hamcrest.Matchers.startsWith
 
 class OidcIdentityTokenRequestSpec extends TaraSpecification {
 
@@ -234,29 +232,6 @@ class OidcIdentityTokenRequestSpec extends TaraSpecification {
 
     @Feature("OPENID_CONNECT")
     @Feature("OIDC_ID_TOKEN")
-    def "Request token from a non-whitelisted address should fail"() {
-        given: "Authenticate in TARA"
-        Steps.startAuthenticationInTara(flow)
-        Response midAuthResponse = Steps.authenticateWithMid(flow, MidAccount.OK)
-        Response authenticationFinishedResponse = Steps.submitConsentAndFollowRedirects(flow, true, midAuthResponse)
-        String authorizationCode = Utils.getParamValueFromResponseHeader(authenticationFinishedResponse, "code")
-
-        when: "Request token"
-        Response tokenResponse = Requests.givenClientBasicAuth("tara-client", "secret")
-                .params([grant_type  : "authorization_code",
-                         code        : authorizationCode,
-                         redirect_uri: flow.redirectUri])
-                .post(flow.openIdServiceConfiguration.getString("token_endpoint"))
-
-        then:
-        assertThat("Correct HTTP status code", tokenResponse.statusCode, is(400))
-        assertThat("Correct error", tokenResponse.jsonPath().getString("error"), is(OidcError.UNAUTHORIZED_CLIENT.code))
-        assertThat("Correct error description", tokenResponse.jsonPath().getString("error_description"),
-                allOf(startsWith("IP address"), endsWith("is not whitelisted for client_id \"tara-client\"")))
-    }
-
-    @Feature("OPENID_CONNECT")
-    @Feature("OIDC_ID_TOKEN")
     def "Request token with not allowed HTTP method: #method should fail"() {
         given: "Authenticate in TARA"
         Steps.startAuthenticationInTara(flow)
@@ -265,10 +240,10 @@ class OidcIdentityTokenRequestSpec extends TaraSpecification {
         String authorizationCode = Utils.getParamValueFromResponseHeader(authenticationFinishedResponse, "code")
 
         when: "Request token with incorrect HTTP method: #method"
-        Response tokenResponse = Requests.givenClientBasicAuth(flow.clientId, flow.clientSecret)
+        Response tokenResponse = Requests.givenClientBasicAuth(flow.client.clientId, flow.client.secret)
                 .params([grant_type  : "authorization_code",
                          code        : authorizationCode,
-                         redirect_uri: flow.redirectUri])
+                         redirect_uri: flow.client.redirectUri])
                 .urlEncodingEnabled(true)
                 .request(method, flow.openIdServiceConfiguration.getString("token_endpoint"))
 

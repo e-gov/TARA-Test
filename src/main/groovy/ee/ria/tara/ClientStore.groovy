@@ -39,8 +39,12 @@ class ClientStore {
     @Lazy
     static Client mockAcrHigh = readMockClientJson("client-mock-acr-high")
 
+    @Lazy
+    static Client mockTokenIpRestricted = readMockClientJson("client-mock-token-ip-restricted")
+
     static List<Client> mockClients() {
-        [mockPublic, mockPrivate, mockLegal, mockRelyingParty, mockSecretPost, mockAcrLow, mockAcrSubstantial, mockAcrHigh]
+        [mockPublic, mockPrivate, mockLegal, mockRelyingParty, mockSecretPost, mockAcrLow, mockAcrSubstantial, mockAcrHigh,
+         mockTokenIpRestricted]
     }
 
     static List<Institution> mockInstitutions() {

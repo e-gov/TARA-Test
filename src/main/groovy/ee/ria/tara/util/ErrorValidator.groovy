@@ -33,9 +33,7 @@ class ErrorValidator {
     }
 
     private static ValidatableResponse baseValidate(Response response, int statusCode) {
-        Utils.verifyTimestampAge(ZonedDateTime.parse(response.jsonPath().get("timestamp")), 10)
-
-        response.then()
+        ValidatableResponse validatableResponse = response.then()
                 .statusCode(statusCode)
                 .contentType("application/json;charset=UTF-8")
                 .body(
@@ -43,5 +41,9 @@ class ErrorValidator {
                         "error", equalTo(EnglishReasonPhraseCatalog.INSTANCE.getReason(statusCode, Locale.ENGLISH)),
                         "incident_nr", hasLength(32)
                 )
+
+        Utils.verifyTimestampAge(ZonedDateTime.parse(response.jsonPath().get("timestamp")), 10)
+
+        return validatableResponse
     }
 }

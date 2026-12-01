@@ -1,0 +1,43 @@
+{
+  "client_id": "client-mock-token-ip-restricted",
+  "client_name": {
+    "et": "Teenusenimi Mock IP piirang",
+    "en": "Service name Mock IP restricted",
+    "ru": "Название службы Mock IP restricted"
+  },
+  "client_short_name": {
+    "et": "Teenus MIP",
+    "en": "Service MIP",
+    "ru": "Название MIP"
+  },
+  "institution_metainfo": {
+    "name": "Institution mock public",
+    "registry_code": "70000001",
+    "type": {
+      "type": "public"
+    }
+  },
+  "redirect_uris": [
+    "https://client.mock.token.ip.restricted.localhost/oauth/response"
+  ],
+  "token_request_allowed_ip_addresses": [
+    "203.0.113.6",
+    "198.51.100.6",
+    "2001:db8::6"
+  ],
+  "token_endpoint_auth_method": "client_secret_basic",
+  "scope": [
+    "openid",
+    "idcard"
+  ],
+  "description": "Allows token requests only from documentation addresses (RFC 5737, RFC 3849), never from a test runner.",
+  "client_contacts": [
+    {
+      "name": "Contact 1",
+      "email": "contact1.client-mock-token-ip-restricted@example.org",
+      "phone": "+37270000001",
+      "department": "Department 1"
+    }
+  ],
+  "eidas_requester_id": "urn:uuid:643820bc-1c0a-4740-8770-3ed0ef60ab19"
+}
