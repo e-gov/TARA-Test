@@ -29,6 +29,10 @@ interface TestConf extends Config {
     @ConverterClass(ClientImportModeConverter)
     ClientImportMode clientImport()
 
+    @Key("clientImportWaitSeconds")
+    @DefaultValue("12")
+    Integer clientImportWaitSeconds()
+
     @Key("clientDefaultSecret")
     String clientDefaultSecret()
 

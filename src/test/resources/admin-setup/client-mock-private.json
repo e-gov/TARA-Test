@@ -1,5 +1,5 @@
 {
-  "client_id": "SysTest-private-client",
+  "client_id": "client-mock-private",
   "client_name": {
     "et": "Erasektori klient",
     "en": "Private Sector Client",

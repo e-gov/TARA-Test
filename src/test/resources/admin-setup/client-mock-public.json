@@ -1,5 +1,5 @@
 {
-  "client_id": "SysTest-public-client",
+  "client_id": "client-mock-public",
   "client_name": {
     "et": "Avaliku Sektori Klient",
     "en": "Public Sector Client",

@@ -3,6 +3,7 @@ package ee.ria.tara.clientimport
 import ee.ria.tara.ClientStore
 import ee.ria.tara.Flow
 import ee.ria.tara.TaraAdminSteps
+import ee.ria.tara.configuration.ConfigHolder
 import ee.ria.tara.model.Client
 import ee.ria.tara.model.Institution
 import io.restassured.filter.cookie.CookieFilter
@@ -49,21 +50,36 @@ class ClientImporter {
             }
         }
 
+        boolean clientsChanged = false
         Map<String, Client> existingClients = TaraAdminSteps.getAllClients(flow).collectEntries { [it.clientId, it] }
         clients.each { client ->
             Client existing = existingClients[client.clientId]
             if (existing == null) {
                 TaraAdminSteps.createClient(flow, client)
                 TaraAdminSteps.setClientSecret(flow, client.clientId)
+                clientsChanged = true
                 log.info("Mock client ${client.clientId} created")
             } else if (mode == ClientImportMode.ADD_AND_UPDATE) {
                 client.id = existing.id
                 TaraAdminSteps.updateClient(flow, client)
                 TaraAdminSteps.setClientSecret(flow, client.clientId)
+                clientsChanged = true
                 log.info("Mock client ${client.clientId} updated")
             } else {
                 log.info("Mock client ${client.clientId} exists, skipped")
             }
+        }
+
+        if (clientsChanged) {
+            waitForInProxyRefresh()
+        }
+    }
+
+    private static void waitForInProxyRefresh() {
+        int seconds = ConfigHolder.testConf.clientImportWaitSeconds()
+        if (seconds > 0) {
+            log.info("Waiting ${seconds} s for InProxy refresh")
+            Thread.sleep(seconds * 1000L)
         }
     }
 }

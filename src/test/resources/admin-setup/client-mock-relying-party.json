@@ -1,5 +1,5 @@
 {
-  "client_id": "SysTest-Relying-Party-client",
+  "client_id": "client-mock-relying-party",
   "client_name": {
     "et": "Relying Party Klient",
     "en": "Relying Party Client",
