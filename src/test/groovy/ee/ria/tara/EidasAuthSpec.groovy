@@ -245,14 +245,37 @@ class EidasAuthSpec extends TaraSpecification {
         Response redirectionResponse = Requests.postRequestWithParams(flow, flow.nextEndpoint, paramsMap)
 
         then:
-        ErrorValidator.validate(redirectionResponse, errorMessage)
+        ErrorValidator.validate(redirectionResponse, ErrorMessage.INVALID_REQUEST)
 
         where:
-        parameter                                                   || label                      | errorMessage
-        [SAMLResponse: "AB-"]                                       || "SAMLResponse short value" | ErrorMessage.EIDAS_INTERNAL_ERROR
-        [SAMLResponse: RandomStringUtils.random(11000, true, true)] || "SAMLResponse long value"  | ErrorMessage.EIDAS_INTERNAL_ERROR
-        [RelayState: "DC@"]                                         || "RelayState short value"   | ErrorMessage.INVALID_REQUEST
+        parameter           || label
+        [RelayState: "DC@"] || "RelayState short value"
+    }
 
+    @Tag("not-aws")
+    @Issue("AUT-3414")
+    @Feature("EIDAS_AUTH_CALLBACK_ENDPOINT")
+    def "Authentication with eIDAS. Callback with invalid #label returns eIDAS internal error"() {
+        given:
+        authenticateToEidasAuthorization(flow)
+
+        and: "Create valid parameter map"
+        Map paramsMap = [SAMLResponse: flow.responseMessage,
+                         RelayState  : flow.relayState]
+
+        and: "Change parameter"
+        paramsMap << parameter
+
+        when:
+        Response redirectionResponse = Requests.postRequestWithParams(flow, flow.nextEndpoint, paramsMap)
+
+        then:
+        ErrorValidator.validate(redirectionResponse, ErrorMessage.EIDAS_INTERNAL_ERROR)
+
+        where:
+        parameter                                                   || label
+        [SAMLResponse: "AB-"]                                       || "SAMLResponse short value"
+        [SAMLResponse: RandomStringUtils.random(11000, true, true)] || "SAMLResponse long value"
     }
 
     @Step("Authentication flow up to eIDAS authorization request")

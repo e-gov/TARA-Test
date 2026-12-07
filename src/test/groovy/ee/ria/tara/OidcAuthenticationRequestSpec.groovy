@@ -47,7 +47,7 @@ class OidcAuthenticationRequestSpec extends TaraSpecification {
         [client_id: "my_client"]                  || 302        | OidcError.INVALID_CLIENT            | "Client authentication failed"                                | "The requested OAuth 2.0 Client does not exist."
     }
 
-    @Tag("non-default-client")
+    @Tag("specific-proxy-service")
     @Feature("https://e-gov.github.io/TARA-Doku/TechnicalSpecification#41-authentication-request")
     def "Authentication request with disabled scope for OIDC client"() {
         given:

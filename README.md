@@ -125,7 +125,7 @@ Description of values:
     * Single specification (test class): `mvn clean test -Dtest=<testClass>`
     * Single test: `mvn clean test -Dtest=<testClass>#<testMethod>`
     * Excluding tags: `mvn clean test -DexcludedGroups=<tag>[,<tag>...]`
-    * Excluding a preconfigured tag set via profile: `mvn clean test -P<profile>` (for example, `-Pk8s`)
+    * Running only tagged tests: `mvn clean test -Dgroups=<tag>[,<tag>...]`
 * Start tests in docker
 
 ```bash 
@@ -163,19 +163,28 @@ Tests are tagged (Spock `@Tag`) by the external dependency or feature they requi
 excluded in environments where that dependency is not available. Tags are filtered at runtime with the
 JUnit Platform tag filter (`-DexcludedGroups` to exclude, `-Dgroups` to run only the listed tags).
 
-| Tag                    | Requires                                                             |
-|------------------------|---------------------------------------------------------------------|
-| `monitoring`           | Monitoring/management endpoints reachable by the test.              |
-| `eidas`                | eIDAS integration (foreign-country auth, eIDAS scopes/metadata).    |
-| `business-register`    | Business register integration (legal person authentication).       |
-| `ocspcrl`              | The OCSP/CRL service reachable.                                     |
-| `non-default-client`   | Test clients beyond the default client.                            |
-| `email-notification`   | The admin service's secret-notification feature.                   |
-| `sid-device-link-mock` | Smart-ID device-link mock service.                                  |
-| `ee-eid-test-pki`      | Estonian eID test PKI (OCSP/CRL revocation).                        |
+| Tag                      | Requires                                                                           |
+|--------------------------|------------------------------------------------------------------------------------|
+| `admin`                  | TARA admin service (institution and client management).                            |
+| `monitoring`             | Monitoring/management endpoints reachable by the test.                             |
+| `eidas`                  | eIDAS integration (foreign-country auth, eIDAS scopes/metadata).                   |
+| `business-register`      | Business register integration (legal person authentication).                      |
+| `ocspcrl`                | The OCSP/CRL service reachable (`POST /ocsp/*`).                                   |
+| `ocspcrl-responder-cert` | The OCSP/CRL service's responder certificate (`test.ocspResponderCertPath`).       |
+| `crl-reload`             | The OCSP/CRL service's CRL reload (`POST /actuator/crlreload`) on a single node.   |
+| `specific-proxy-service` | The environment's Specific Proxy Service OIDC client (`test.specificProxyService.*`). |
+| `email-notification`     | The admin service's secret-notification feature.                                  |
+| `sid-device-link-mock`   | Smart-ID device-link mock service.                                                 |
+| `ee-eid-test-pki`        | Estonian eID test PKI (OCSP/CRL revocation).                                       |
+| `not-aws`                | Not supported by the AWS environments' setup; kept for on-prem.                    |
 
-A Maven profile can group a preconfigured set of these tags to exclude, so a whole environment's
-subset can be selected with a single flag (for example, `-Pk8s`).
+The `ocspcrl-responder-cert` and `crl-reload` tags are added on top of `ocspcrl`, so excluding `ocspcrl`
+still excludes them.
+
+This repository only defines the tags. Which tags to exclude in an environment is decided by that
+environment's deployment configuration and passed to the test run as `-DexcludedGroups`. Tag names are
+part of that contract: add new tags freely, but do not rename or remove existing ones without updating
+the deployments that exclude them.
 
 ## Test reports
 

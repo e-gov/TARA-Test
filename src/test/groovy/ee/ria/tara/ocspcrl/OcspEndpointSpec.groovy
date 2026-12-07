@@ -13,6 +13,7 @@ import spock.lang.Tag
 class OcspEndpointSpec extends TaraSpecification {
 
 
+    @Tag("not-aws")
     def "Fallback OCSP request with invalid method: '#requestType' returns 'method not allowed'"() {
         given:
         byte[] ocspRequestBody = RequestData.ocspRequestDefaultBody(true)

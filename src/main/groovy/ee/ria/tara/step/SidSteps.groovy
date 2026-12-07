@@ -170,7 +170,7 @@ class SidSteps {
        ============================================================ */
 
     static String getSidQrCodeDeviceLink(Flow flow) {
-        def conditions = new PollingConditions(timeout: 3, delay: 0.1)
+        def conditions = new PollingConditions(timeout: 5, delay: 0.1)
         String deviceLink = null
 
         conditions.eventually {

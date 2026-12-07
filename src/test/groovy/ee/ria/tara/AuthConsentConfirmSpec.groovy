@@ -25,7 +25,7 @@ import static org.hamcrest.Matchers.hasItems
 import static org.hamcrest.Matchers.startsWith
 import static org.hamcrest.Matchers.emptyString
 
-@Tag("non-default-client")
+@Tag("specific-proxy-service")
 class AuthConsentConfirmSpec extends TaraSpecification {
 
     def setup() {

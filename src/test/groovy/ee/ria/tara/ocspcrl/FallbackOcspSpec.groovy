@@ -55,6 +55,7 @@ class FallbackOcspSpec extends TaraSpecification {
         assertThat(singleResp.certStatus, is(CertificateStatus.GOOD))
     }
 
+    @Tag("ocspcrl-responder-cert")
     def "Fallback OCSP response has valid signature"() {
         given:
         X509Certificate ocspIssuerCert = Utils.loadCertificate(ConfigHolder.testConf.ocspResponderCertPath())
@@ -167,6 +168,7 @@ class FallbackOcspSpec extends TaraSpecification {
     }
 
     @Tag("ee-eid-test-pki")
+    @Tag("crl-reload")
     def "Fallback OCSP request for certificate revoked with '#reasonName' returns REVOKED"() {
         given: "a freshly issued community ID-card certificate"
         String caId = "community-esteid2025"
