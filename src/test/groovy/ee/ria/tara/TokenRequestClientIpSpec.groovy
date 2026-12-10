@@ -19,6 +19,9 @@ import static org.hamcrest.MatcherAssert.assertThat
 import static org.hamcrest.Matchers.is
 import static org.hamcrest.Matchers.notNullValue
 
+// These tests assume the test runner reaches TARA from one stable address.
+// If they start failing with two different real addresses in the assertion message (neither of them a forged one),
+// suspect the runner's network first.
 class TokenRequestClientIpSpec extends TaraSpecification {
 
     // Mock client that allows token requests only from addresses a test runner never has.
@@ -62,6 +65,7 @@ class TokenRequestClientIpSpec extends TaraSpecification {
         String seenIp = refusedIp(response, FORGED_IP_ONLY_CLIENT.clientId)
 
         then: "The request is refused, and the token endpoint still sees the caller's real address"
+        // Assumes a stable runner address (see class comment).
         assertThat("Token endpoint sees the caller's real address, not one from the header", seenIp, is(callerIp))
 
         where:
@@ -88,6 +92,7 @@ class TokenRequestClientIpSpec extends TaraSpecification {
         TaraAdminSteps.taraAdminLoginDefaultUser(adminFlow)
         Institution institution = TaraAdminSteps.createInstitutionSetAssignedFields(adminFlow)
         Client client = Client.clientWithDefaultValues(institution)
+        // Assumes a stable runner address (see class comment).
         client.tokenRequestAllowedIpAddresses = [callerIp]
         client.secret = "token-request-client-ip-" + UUID.randomUUID()
         TaraAdminSteps.createClient(adminFlow, client)

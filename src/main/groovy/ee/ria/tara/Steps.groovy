@@ -161,7 +161,7 @@ class Steps {
     static Response authenticateWithWebEid(Flow flow, JSONObject authToken, boolean clientSecretBasic = true) {
         String authorizationCode = getAuthorizationCodeWithWebEid(flow, authToken)
         if (clientSecretBasic) {
-            return Requests.webTokenBasicRequest(flow, authorizationCode, flow.client)
+            return Requests.webTokenBasicRequest(flow, authorizationCode)
         } else {
             return Requests.webTokenPostRequest(flow, authorizationCode)
         }

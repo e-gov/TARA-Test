@@ -157,7 +157,7 @@ class OidcIdentityTokenRequestSpec extends TaraSpecification {
         Steps.startAuthenticationInTara(flow)
 
         when: "Request token with incorrect #parameter"
-        flow.("set" + parameter)("incorrect")
+        flow.client[parameter] = "incorrect"
         Response tokenResponse = Steps.authenticateWithWebEid(flow)
 
         then:
@@ -167,10 +167,10 @@ class OidcIdentityTokenRequestSpec extends TaraSpecification {
 
 
         where:
-        parameter      || statusCode | error                         | errorDescription
-        "ClientId"     || 400        | OidcError.UNAUTHORIZED_CLIENT | "is not whitelisted"
-        "ClientSecret" || 401        | OidcError.INVALID_CLIENT      | "Client authentication failed (e.g., unknown client, no client authentication included, or unsupported authentication method)."
-        "RedirectUri"  || 400        | OidcError.INVALID_GRANT       | "The 'redirect_uri' from this request does not match the one from the authorize request."
+        parameter     || statusCode | error                         | errorDescription
+        "clientId"    || 400        | OidcError.UNAUTHORIZED_CLIENT | "is not whitelisted"
+        "secret"      || 401        | OidcError.INVALID_CLIENT      | "Client authentication failed (e.g., unknown client, no client authentication included, or unsupported authentication method)."
+        "redirectUri" || 400        | OidcError.INVALID_GRANT       | "The 'redirect_uri' from this request does not match the one from the authorize request."
     }
 
     @Feature("OIDC_ID_TOKEN")
@@ -179,7 +179,7 @@ class OidcIdentityTokenRequestSpec extends TaraSpecification {
         Steps.startAuthenticationInTaraWithClient(flow, ClientStore.mockSecretPost)
 
         when: "Request token with incorrect #parameter"
-        flow.("set" + parameter)("incorrect")
+        flow.client[parameter] = "incorrect"
         Response tokenResponse = Steps.authenticateWithWebEid(flow, false)
 
         then:
@@ -189,10 +189,10 @@ class OidcIdentityTokenRequestSpec extends TaraSpecification {
 
 
         where:
-        parameter      || statusCode | error                         | errorDescription
-        "ClientId"     || 400        | OidcError.UNAUTHORIZED_CLIENT | "is not whitelisted"
-        "ClientSecret" || 401        | OidcError.INVALID_CLIENT      | "Client authentication failed (e.g., unknown client, no client authentication included, or unsupported authentication method)."
-        "RedirectUri"  || 400        | OidcError.INVALID_GRANT       | "The 'redirect_uri' from this request does not match the one from the authorize request."
+        parameter     || statusCode | error                         | errorDescription
+        "clientId"    || 400        | OidcError.UNAUTHORIZED_CLIENT | "is not whitelisted"
+        "secret"      || 401        | OidcError.INVALID_CLIENT      | "Client authentication failed (e.g., unknown client, no client authentication included, or unsupported authentication method)."
+        "redirectUri" || 400        | OidcError.INVALID_GRANT       | "The 'redirect_uri' from this request does not match the one from the authorize request."
     }
 
 

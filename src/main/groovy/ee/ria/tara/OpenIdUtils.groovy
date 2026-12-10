@@ -49,7 +49,7 @@ class OpenIdUtils {
     private static Map authorizationParameters(Flow flow, Client client, String scope = "openid", String uiLocales = "et") {
         flow.setState(Base64.getEncoder().encodeToString(DigestUtils.sha256(RandomStringUtils.random(16))))
         flow.setNonce(Base64.getEncoder().encodeToString(DigestUtils.sha256(RandomStringUtils.random(16))))
-        flow.setClient(client)
+        flow.setClient(client.clone())
         return [ui_locales   : uiLocales,
                 response_type: "code",
                 scope        : scope,

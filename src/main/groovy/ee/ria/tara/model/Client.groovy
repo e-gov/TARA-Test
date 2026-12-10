@@ -5,12 +5,14 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.annotation.JsonProperty.Access
+import groovy.transform.AutoClone
 import groovy.transform.Canonical
 import groovy.transform.EqualsAndHashCode
 
 import static org.hamcrest.MatcherAssert.assertThat
 import static org.hamcrest.Matchers.is
 
+@AutoClone
 @EqualsAndHashCode(excludes = ['id', 'createdAt', 'updatedAt', 'institution', 'clientSecretExportSettings'])
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -106,8 +108,14 @@ class Client {
         )
     }
 
+    @JsonIgnore
     String getRedirectUri() {
         redirectUris ? redirectUris.first() : null
+    }
+
+    @JsonIgnore
+    void setRedirectUri(String redirectUri) {
+        redirectUris = [redirectUri]
     }
 
     void sync(Client source, List<String> fields) {
@@ -129,6 +137,7 @@ class Client {
     }
 }
 
+@AutoClone
 @Canonical
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -138,6 +147,7 @@ class ClientName {
     String ru
 }
 
+@AutoClone
 @Canonical
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -147,6 +157,7 @@ class ClientShortName {
     String ru
 }
 
+@AutoClone
 @Canonical
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -158,6 +169,7 @@ class InstitutionMetainfo {
     InstitutionType type
 }
 
+@AutoClone
 @Canonical
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -168,6 +180,7 @@ class ClientContact {
     String department
 }
 
+@AutoClone
 @Canonical
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -178,6 +191,7 @@ class ClientSecretExportSettings {
     String recipientIdCode
 }
 
+@AutoClone
 @Canonical
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -188,6 +202,7 @@ class MidSettings {
     String relyingPartyName
 }
 
+@AutoClone
 @Canonical
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)

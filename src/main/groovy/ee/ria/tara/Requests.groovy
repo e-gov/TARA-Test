@@ -189,7 +189,9 @@ class Requests {
     }
 
     @Step("Get JWT with basic method")
-    static Response webTokenBasicRequest(Flow flow, String authorizationCode, Client client = ClientStore.mockPublic,
+    static Response webTokenBasicRequest(Flow flow,
+                                         String authorizationCode,
+                                         Client client = flow.client ?: ClientStore.mockPublic,
                                          Headers headers = new Headers()) {
         return tokenRequestWithBasicAuth(flow, client.clientId, client.secret,
                 [grant_type  : "authorization_code",
