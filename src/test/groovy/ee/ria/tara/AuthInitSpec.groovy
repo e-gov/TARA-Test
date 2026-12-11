@@ -8,6 +8,7 @@ import io.restassured.response.Response
 import org.apache.commons.lang3.RandomStringUtils
 import org.apache.http.HttpStatus
 
+import static io.restassured.RestAssured.given
 import static org.hamcrest.MatcherAssert.assertThat
 import static org.hamcrest.Matchers.containsString
 import static org.hamcrest.Matchers.allOf
@@ -54,6 +55,22 @@ class AuthInitSpec extends TaraSpecification {
         "ru"          || "ru"           | "Государственная услуга аутентификации - Для безопасной аутентификации в э-услугах"
         "fi"          || "et"           | "Riigi autentimisteenus - Turvaline autentimine asutuste e-teenustes"
         ""            || "et"           | "Riigi autentimisteenus - Turvaline autentimine asutuste e-teenustes"
+    }
+
+    @Feature("AUTH_INIT_ENDPOINT")
+    def "Request initialize authentication with more than 10 languages in Accept-Language header"() {
+        given:
+        Response initOIDCServiceSession = Steps.startAuthenticationInOidc(flow)
+
+        when:
+        Response response = given()
+                .filter(flow.cookieFilter)
+                .header("Accept-Language", "et-EE,et;q=0.9,en-GB;q=0.8,en;q=0.7,fr-FR;q=0.6,fr;q=0.5,ru-RU;q=0.4,ru;q=0.3,el-GR;q=0.2,el;q=0.1,en-US;q=0.1")
+                .redirects().follow(false)
+                .get(initOIDCServiceSession.header("location"))
+
+        then:
+        assertThat("Correct HTTP status code", response.statusCode, is(200))
     }
 
     @Feature("AUTH_INIT_ENDPOINT")
