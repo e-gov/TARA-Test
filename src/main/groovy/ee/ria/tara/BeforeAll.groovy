@@ -1,9 +1,15 @@
 package ee.ria.tara
 
+import ee.ria.tara.clientimport.ClientImportMode
 import ee.ria.tara.clientimport.ClientImporter
 import ee.ria.tara.configuration.ConfigHolder
 import ee.ria.tara.configuration.TestConf
+import io.qameta.allure.Allure
+import io.qameta.allure.AllureLifecycle
+import io.qameta.allure.model.Status
+import io.qameta.allure.model.TestResult
 import io.qameta.allure.restassured.AllureRestAssured
+import io.qameta.allure.util.ResultsUtils
 import io.restassured.RestAssured
 import io.restassured.config.HttpClientConfig
 import io.restassured.filter.log.RequestLoggingFilter
@@ -35,6 +41,32 @@ class BeforeAll {
         }
 
         // Set off in conf for partial local runs; ClientImportRunner imports on demand
-        ClientImporter.importClients(conf.clientImport())
+        // Runs before any test, so it gets its own entry in the allure report
+        allureTestCase("Mock client import") {
+            ClientImportMode mode = conf.clientImport()
+            if (mode == ClientImportMode.OFF) {
+                Allure.lifecycle.updateTestCase { it.setStatus(Status.SKIPPED) }
+            }
+            ClientImporter.importClients(mode)
+        }
+    }
+
+    private static void allureTestCase(String name, Closure action) {
+        AllureLifecycle lifecycle = Allure.getLifecycle()
+        String uuid = UUID.randomUUID().toString()
+        lifecycle.scheduleTestCase(new TestResult().setUuid(uuid).setName(name).setHistoryId(ResultsUtils.md5(name))
+                .setStatus(Status.PASSED))
+        lifecycle.startTestCase(uuid)
+        try {
+            action()
+        } catch (Throwable e) {
+            lifecycle.updateTestCase(uuid) {
+                it.setStatus(Status.BROKEN).setStatusDetails(ResultsUtils.getStatusDetails(e).orElse(null))
+            }
+            throw e
+        } finally {
+            lifecycle.stopTestCase(uuid)
+            lifecycle.writeTestCase(uuid)
+        }
     }
 }

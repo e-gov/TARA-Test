@@ -37,36 +37,46 @@ class ClientImporter {
         Map<String, Institution> existingInstitutions = TaraAdminSteps.getAllInstitutions(flow)
                 .collectEntries { [it.registryCode, it] }
         institutions.values().each { institution ->
-            Institution existing = existingInstitutions[institution.registryCode]
-            if (existing == null) {
-                TaraAdminSteps.createInstitution(flow, institution)
-                log.info("Mock institution ${institution.registryCode} created")
-            } else if (mode == ClientImportMode.ADD_AND_UPDATE) {
-                institution.id = existing.id
-                TaraAdminSteps.updateInstitution(flow, institution)
-                log.info("Mock institution ${institution.registryCode} updated")
-            } else {
-                log.info("Mock institution ${institution.registryCode} exists, skipped")
+            try {
+                Institution existing = existingInstitutions[institution.registryCode]
+                if (existing == null) {
+                    TaraAdminSteps.createInstitution(flow, institution)
+                    log.info("Mock institution ${institution.registryCode} created")
+                } else if (mode == ClientImportMode.ADD_AND_UPDATE) {
+                    institution.id = existing.id
+                    TaraAdminSteps.updateInstitution(flow, institution)
+                    log.info("Mock institution ${institution.registryCode} updated")
+                } else {
+                    log.info("Mock institution ${institution.registryCode} exists, skipped")
+                }
+            } catch (Exception | AssertionError e) {
+                throw new IllegalStateException(
+                        "Importing mock institution ${institution.registryCode} failed: ${e.message ?: e.class.simpleName}", e)
             }
         }
 
         boolean clientsChanged = false
         Map<String, Client> existingClients = TaraAdminSteps.getAllClients(flow).collectEntries { [it.clientId, it] }
         clients.each { client ->
-            Client existing = existingClients[client.clientId]
-            if (existing == null) {
-                TaraAdminSteps.createClient(flow, client)
-                TaraAdminSteps.setClientSecret(flow, client.clientId)
-                clientsChanged = true
-                log.info("Mock client ${client.clientId} created")
-            } else if (mode == ClientImportMode.ADD_AND_UPDATE) {
-                client.id = existing.id
-                TaraAdminSteps.updateClient(flow, client)
-                TaraAdminSteps.setClientSecret(flow, client.clientId)
-                clientsChanged = true
-                log.info("Mock client ${client.clientId} updated")
-            } else {
-                log.info("Mock client ${client.clientId} exists, skipped")
+            try {
+                Client existing = existingClients[client.clientId]
+                if (existing == null) {
+                    TaraAdminSteps.createClient(flow, client)
+                    TaraAdminSteps.setClientSecret(flow, client.clientId)
+                    clientsChanged = true
+                    log.info("Mock client ${client.clientId} created")
+                } else if (mode == ClientImportMode.ADD_AND_UPDATE) {
+                    client.id = existing.id
+                    TaraAdminSteps.updateClient(flow, client)
+                    TaraAdminSteps.setClientSecret(flow, client.clientId)
+                    clientsChanged = true
+                    log.info("Mock client ${client.clientId} updated")
+                } else {
+                    log.info("Mock client ${client.clientId} exists, skipped")
+                }
+            } catch (Exception | AssertionError e) {
+                throw new IllegalStateException(
+                        "Importing mock client ${client.clientId} failed: ${e.message ?: e.class.simpleName}", e)
             }
         }
 

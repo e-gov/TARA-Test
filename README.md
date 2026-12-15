@@ -114,6 +114,7 @@ Description of values:
 | test.specificProxyService.redirectUri|                                                   | Specific proxy service OIDC client redirect URI.                         |
 | test.specificProxyService.secret     |                                                   | Specific proxy service OIDC client secret.                               |
 | test.clientImport                    | add_missing                                       | Add mock clients before tests: `off`, `add_missing` or `add_and_update`. |
+| test.clientImportWaitSeconds         | 12                                                | Wait for InProxy refresh after mock client changes.                      |
 | test.clientDefaultSecret             |                                                   | Secret shared by all mock clients.                                       |
 | test.ocspResponderCertPath           | src/test/resources/certs/ocsp.cer.pem             | Path to OCSP responder certificate.                                      |
 
