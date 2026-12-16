@@ -146,7 +146,7 @@ class SidSteps {
 
     @Step("Polling Smart-ID mock for callback URL")
     static Map<String, String> pollSidMockForCallbackUrl(String sessionToken) {
-        PollingConditions conditions = new PollingConditions(timeout: 5, delay: 0.1)
+        PollingConditions conditions = new PollingConditions(timeout: 5, delay: 0.5)
         Response response = null
 
         conditions.eventually {
